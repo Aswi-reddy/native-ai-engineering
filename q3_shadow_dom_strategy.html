@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Shadow DOM Strategy</title>
+</head>
+<body>
+  <h2>Shadow DOM Pathfinding Demo</h2>
+  <div id="host"></div>
+  <script>
+    const host = document.getElementById('host');
+    const shadowRoot = host.attachShadow({ mode: 'open' });
+    const wrapper = document.createElement('section');
+    wrapper.innerHTML = `
+      <div class="panel">
+        <button role="button" aria-label="Open payment panel">Open</button>
+      </div>
+    `;
+
+    const nestedHost = document.createElement('div');
+    nestedHost.setAttribute('data-role', 'shell');
+    const nestedShadow = nestedHost.attachShadow({ mode: 'open' });
+    nestedShadow.appendChild(wrapper);
+    shadowRoot.appendChild(nestedHost);
+
+    function findElementByAccessibilityPath(root, role, accessibleName) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
+      while (walker.nextNode()) {
+        const element = walker.currentNode;
+        const shadow = element.shadowRoot;
+        if (shadow) {
+          const found = findElementByAccessibilityPath(shadow, role, accessibleName);
+          if (found) return found;
+        }
+        if (element.getAttribute('role') === role && element.getAttribute('aria-label') === accessibleName) {
+          return element;
+        }
+      }
+      return null;
+    }
+
+    window.findElementByAccessibilityPath = findElementByAccessibilityPath;
+    window.addEventListener('load', () => {
+      const target = findElementByAccessibilityPath(document, 'button', 'Open payment panel');
+      if (target) {
+        target.textContent = 'Found by accessibility path';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Canvas Drift Mock</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; }
+    canvas { border: 1px solid #bbb; display: block; margin-top: 12px; }
+    .panel { margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <h2>Canvas Drift Mock</h2>
+  <p>This mock page simulates a canvas-based grid that shifts from loading to active state.</p>
+  <canvas id="canvas" width="320" height="220"></canvas>
+  <div class="panel">
+    <div id="status">Loading state...</div>
+    <div id="boundary">boundary=ok</div>
+  </div>
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const status = document.getElementById('status');
+    const boundary = document.getElementById('boundary');
+    let phase = 'loading';
+
+    function drawFrame() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (phase === 'loading') {
+        status.textContent = 'Loading state...';
+        ctx.fillStyle = '#8b8b8b';
+        ctx.fillRect(60, 60, 80, 80);
+        ctx.fillStyle = '#444';
+        ctx.font = '16px Arial';
+        ctx.fillText('Loading', 70, 110);
+      } else {
+        status.textContent = 'Active state';
+        ctx.fillStyle = '#2b6cff';
+        ctx.fillRect(60, 60, 80, 80);
+        ctx.fillStyle = '#fff';
+        ctx.font = '16px Arial';
+        ctx.fillText('Active', 78, 110);
+      }
+    }
+
+    function togglePhase() {
+      phase = phase === 'loading' ? 'active' : 'loading';
+      drawFrame();
+    }
+
+    drawFrame();
+    setInterval(togglePhase, 1800);
+
+    canvas.addEventListener('click', () => {
+      boundary.textContent = 'boundary=ok';
+    });
+  </script>
+</body>
+</html>
